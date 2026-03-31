@@ -6,6 +6,8 @@ import {
   buildTrustSetTx,
   buildCredentialAcceptTx,
   buildCredentialDeleteTx,
+  buildPermissionedDomainSetTx,
+  buildPermissionedDomainDeleteTx,
 } from "../build-transactions";
 
 describe("buildPaymentTx", () => {
@@ -220,5 +222,77 @@ describe("buildCredentialDeleteTx", () => {
       "rACCOUNT",
     );
     expect(tx.CredentialType).toBe("414D4C20436865636B");
+  });
+});
+
+describe("buildPermissionedDomainSetTx", () => {
+  it("builds a PermissionedDomainSet with hex-encoded credential types", () => {
+    const tx = buildPermissionedDomainSetTx(
+      {
+        acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+        network: "testnet",
+      },
+      "rACCOUNT",
+    );
+    expect(tx.TransactionType).toBe("PermissionedDomainSet");
+    expect(tx.Account).toBe("rACCOUNT");
+    expect(tx.AcceptedCredentials).toEqual([
+      { Credential: { Issuer: "rISSUER", CredentialType: "4B5943" } },
+    ]);
+  });
+
+  it("includes DomainID when provided (update mode)", () => {
+    const tx = buildPermissionedDomainSetTx(
+      {
+        acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+        domainID: "A".repeat(64),
+        network: "testnet",
+      },
+      "rACCOUNT",
+    );
+    expect(tx.DomainID).toBe("A".repeat(64));
+  });
+
+  it("does not include DomainID when not provided (create mode)", () => {
+    const tx = buildPermissionedDomainSetTx(
+      {
+        acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+        network: "testnet",
+      },
+      "rACCOUNT",
+    );
+    expect(tx.DomainID).toBeUndefined();
+  });
+
+  it("handles multiple credentials", () => {
+    const tx = buildPermissionedDomainSetTx(
+      {
+        acceptedCredentials: [
+          { issuer: "rISSUER1", credentialType: "KYC" },
+          { issuer: "rISSUER2", credentialType: "AML Check" },
+        ],
+        network: "testnet",
+      },
+      "rACCOUNT",
+    );
+    expect(tx.AcceptedCredentials).toHaveLength(2);
+    expect(tx.AcceptedCredentials[0]).toEqual({
+      Credential: { Issuer: "rISSUER1", CredentialType: "4B5943" },
+    });
+    expect(tx.AcceptedCredentials[1]).toEqual({
+      Credential: { Issuer: "rISSUER2", CredentialType: "414D4C20436865636B" },
+    });
+  });
+});
+
+describe("buildPermissionedDomainDeleteTx", () => {
+  it("builds a PermissionedDomainDelete with correct DomainID", () => {
+    const tx = buildPermissionedDomainDeleteTx(
+      { domainID: "A".repeat(64), network: "testnet" },
+      "rACCOUNT",
+    );
+    expect(tx.TransactionType).toBe("PermissionedDomainDelete");
+    expect(tx.Account).toBe("rACCOUNT");
+    expect(tx.DomainID).toBe("A".repeat(64));
   });
 });

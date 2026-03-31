@@ -7,6 +7,8 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
 
 /**
@@ -95,6 +97,25 @@ export class SeedWalletAdapter implements WalletAdapter {
       seed: this.getSeed(),
       issuer: params.issuer,
       credentialType: params.credentialType,
+      network: params.network,
+    });
+  }
+
+  async setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult> {
+    const payload: Record<string, unknown> = {
+      seed: this.getSeed(),
+      acceptedCredentials: params.acceptedCredentials,
+      network: params.network,
+    };
+    if (params.domainID) payload.domainID = params.domainID;
+
+    return this.postAndParse("/api/domains/set", payload);
+  }
+
+  async deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult> {
+    return this.postAndParse("/api/domains/delete", {
+      seed: this.getSeed(),
+      domainID: params.domainID,
       network: params.network,
     });
   }

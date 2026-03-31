@@ -214,6 +214,67 @@ describe("CrossmarkAdapter", () => {
     expect(tx.TransactionType).toBe("TrustSet");
   });
 
+  it("setPermissionedDomain builds a PermissionedDomainSet tx and signs via SDK", async () => {
+    mockDetect.mockResolvedValue(true);
+    mockSignInAndWait.mockResolvedValue({
+      response: { data: { address: "rDOMAIN", publicKey: "PK", network: {}, user: {}, meta: {} } },
+    });
+    await adapter.connect("testnet");
+
+    mockSignAndSubmitAndWait.mockResolvedValue({
+      response: {
+        data: {
+          resp: { result: { hash: "DOMAIN_SET_HASH" } },
+          meta: { isSuccess: true, isRejected: false },
+        },
+      },
+    });
+
+    const result = await adapter.setPermissionedDomain({
+      acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+      domainID: "A".repeat(64),
+      network: "testnet",
+    });
+
+    expect(result.hash).toBe("DOMAIN_SET_HASH");
+    expect(result.success).toBe(true);
+
+    const tx = mockSignAndSubmitAndWait.mock.calls[0][0];
+    expect(tx.TransactionType).toBe("PermissionedDomainSet");
+    expect(tx.Account).toBe("rDOMAIN");
+    expect(tx.DomainID).toBe("A".repeat(64));
+  });
+
+  it("deletePermissionedDomain builds a PermissionedDomainDelete tx and signs via SDK", async () => {
+    mockDetect.mockResolvedValue(true);
+    mockSignInAndWait.mockResolvedValue({
+      response: { data: { address: "rDOMAIN", publicKey: "PK", network: {}, user: {}, meta: {} } },
+    });
+    await adapter.connect("testnet");
+
+    mockSignAndSubmitAndWait.mockResolvedValue({
+      response: {
+        data: {
+          resp: { result: { hash: "DOMAIN_DELETE_HASH" } },
+          meta: { isSuccess: true, isRejected: false },
+        },
+      },
+    });
+
+    const result = await adapter.deletePermissionedDomain({
+      domainID: "A".repeat(64),
+      network: "testnet",
+    });
+
+    expect(result.hash).toBe("DOMAIN_DELETE_HASH");
+    expect(result.success).toBe(true);
+
+    const tx = mockSignAndSubmitAndWait.mock.calls[0][0];
+    expect(tx.TransactionType).toBe("PermissionedDomainDelete");
+    expect(tx.Account).toBe("rDOMAIN");
+    expect(tx.DomainID).toBe("A".repeat(64));
+  });
+
   it("throws when user rejects signing", async () => {
     mockDetect.mockResolvedValue(true);
     mockSignInAndWait.mockResolvedValue({

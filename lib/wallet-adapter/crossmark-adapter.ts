@@ -15,6 +15,8 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
 import {
   buildPaymentTx,
@@ -23,6 +25,8 @@ import {
   buildTrustSetTx,
   buildCredentialAcceptTx,
   buildCredentialDeleteTx,
+  buildPermissionedDomainSetTx,
+  buildPermissionedDomainDeleteTx,
 } from "./build-transactions";
 
 // Lazy-loaded SDK instance (loaded on first use)
@@ -110,6 +114,18 @@ export class CrossmarkAdapter implements WalletAdapter {
   async deleteCredential(params: DeleteCredentialParams): Promise<TxResult> {
     this.requireConnected();
     const tx = buildCredentialDeleteTx(params, this.address!);
+    return this.signAndSubmit(tx);
+  }
+
+  async setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const tx = buildPermissionedDomainSetTx(params, this.address!);
+    return this.signAndSubmit(tx);
+  }
+
+  async deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const tx = buildPermissionedDomainDeleteTx(params, this.address!);
     return this.signAndSubmit(tx);
   }
 

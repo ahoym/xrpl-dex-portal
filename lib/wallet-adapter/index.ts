@@ -11,6 +11,8 @@ export type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
 
 interface AdapterInfo {

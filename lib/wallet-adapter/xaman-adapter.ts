@@ -18,6 +18,8 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
 import {
   buildPaymentTx,
@@ -26,6 +28,8 @@ import {
   buildTrustSetTx,
   buildCredentialAcceptTx,
   buildCredentialDeleteTx,
+  buildPermissionedDomainSetTx,
+  buildPermissionedDomainDeleteTx,
 } from "./build-transactions";
 
 type XummSdk = InstanceType<typeof import("xumm").Xumm>;
@@ -132,6 +136,18 @@ export class XamanAdapter implements WalletAdapter {
   async deleteCredential(params: DeleteCredentialParams): Promise<TxResult> {
     this.requireConnected();
     const tx = buildCredentialDeleteTx(params, this.address!);
+    return this.signViaPayload(tx);
+  }
+
+  async setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const tx = buildPermissionedDomainSetTx(params, this.address!);
+    return this.signViaPayload(tx);
+  }
+
+  async deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const tx = buildPermissionedDomainDeleteTx(params, this.address!);
     return this.signViaPayload(tx);
   }
 

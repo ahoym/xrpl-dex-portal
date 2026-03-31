@@ -13,6 +13,9 @@ import type {
   TrustSet,
   CredentialAccept,
   CredentialDelete,
+  PermissionedDomainSet,
+  PermissionedDomainDelete,
+  AuthorizeCredential,
 } from "xrpl";
 import { xrpToDrops } from "xrpl";
 import { toXrplAmount } from "../xrpl/currency";
@@ -26,6 +29,8 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
 
 export function buildPaymentTx(params: PaymentParams, account: string): Payment {
@@ -135,5 +140,40 @@ export function buildCredentialDeleteTx(
     Account: account,
     Issuer: params.issuer,
     CredentialType: encodeCredentialTypeClient(params.credentialType),
+  };
+}
+
+export function buildPermissionedDomainSetTx(
+  params: SetPermissionedDomainParams,
+  account: string,
+): PermissionedDomainSet {
+  const acceptedCredentials: AuthorizeCredential[] = params.acceptedCredentials.map((ac) => ({
+    Credential: {
+      Issuer: ac.issuer,
+      CredentialType: encodeCredentialTypeClient(ac.credentialType),
+    },
+  }));
+
+  const tx: PermissionedDomainSet = {
+    TransactionType: "PermissionedDomainSet",
+    Account: account,
+    AcceptedCredentials: acceptedCredentials,
+  };
+
+  if (params.domainID) {
+    tx.DomainID = params.domainID;
+  }
+
+  return tx;
+}
+
+export function buildPermissionedDomainDeleteTx(
+  params: DeletePermissionedDomainParams,
+  account: string,
+): PermissionedDomainDelete {
+  return {
+    TransactionType: "PermissionedDomainDelete",
+    Account: account,
+    DomainID: params.domainID,
   };
 }

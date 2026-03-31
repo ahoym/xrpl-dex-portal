@@ -9,6 +9,7 @@ const links = [
   { href: "/setup", label: "Setup" },
   { href: "/trade", label: "Trade" },
   { href: "/transact", label: "Transact" },
+  { href: "/compliance", label: "Compliance" },
 ];
 
 export function NavBar() {
