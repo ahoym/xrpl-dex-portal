@@ -15,8 +15,15 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "./types";
-import { buildCredentialAcceptTx, buildCredentialDeleteTx } from "./build-transactions";
+import {
+  buildCredentialAcceptTx,
+  buildCredentialDeleteTx,
+  buildPermissionedDomainSetTx,
+  buildPermissionedDomainDeleteTx,
+} from "./build-transactions";
 import { toXrplAmount } from "../xrpl/currency";
 import { encodeXrplCurrency } from "../xrpl/currency";
 import { resolveOfferFlags } from "../xrpl/offers";
@@ -159,6 +166,26 @@ export class GemWalletAdapter implements WalletAdapter {
     this.requireConnected();
     const api = await getApi();
     const tx = buildCredentialDeleteTx(params, this.address!);
+    const resp = await api.submitTransaction({
+      transaction: tx as Parameters<GemWalletApi["submitTransaction"]>[0]["transaction"],
+    });
+    return this.parseHashResponse(resp);
+  }
+
+  async setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const api = await getApi();
+    const tx = buildPermissionedDomainSetTx(params, this.address!);
+    const resp = await api.submitTransaction({
+      transaction: tx as Parameters<GemWalletApi["submitTransaction"]>[0]["transaction"],
+    });
+    return this.parseHashResponse(resp);
+  }
+
+  async deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult> {
+    this.requireConnected();
+    const api = await getApi();
+    const tx = buildPermissionedDomainDeleteTx(params, this.address!);
     const resp = await api.submitTransaction({
       transaction: tx as Parameters<GemWalletApi["submitTransaction"]>[0]["transaction"],
     });

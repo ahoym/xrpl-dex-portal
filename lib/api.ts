@@ -337,3 +337,26 @@ export function apiErrorResponse(
   const status = checkNotFound && isAccountNotFound(err) ? 404 : 500;
   return Response.json({ error: message } satisfies ApiError, { status });
 }
+
+/**
+ * Extract the LedgerIndex of a newly created ledger entry from transaction metadata.
+ * Scans AffectedNodes for a CreatedNode matching the given LedgerEntryType.
+ */
+export function extractCreatedLedgerIndex(meta: unknown, entryType: string): string | undefined {
+  if (typeof meta !== "object" || meta === null || !("AffectedNodes" in meta)) {
+    return undefined;
+  }
+  const nodes = (meta as { AffectedNodes: Array<Record<string, unknown>> }).AffectedNodes;
+  for (const node of nodes) {
+    if ("CreatedNode" in node) {
+      const created = node.CreatedNode as {
+        LedgerEntryType: string;
+        LedgerIndex: string;
+      };
+      if (created.LedgerEntryType === entryType) {
+        return created.LedgerIndex;
+      }
+    }
+  }
+  return undefined;
+}

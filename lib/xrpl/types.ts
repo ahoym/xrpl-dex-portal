@@ -71,3 +71,16 @@ export interface DeleteCredentialRequest {
   credentialType: string;
   network?: string;
 }
+
+export interface SetDomainRequest {
+  seed: string;
+  acceptedCredentials: { issuer: string; credentialType: string }[];
+  domainID?: string;
+  network?: string;
+}
+
+export interface DeleteDomainRequest {
+  seed: string;
+  domainID: string;
+  network?: string;
+}

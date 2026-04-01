@@ -55,6 +55,12 @@ export const LSF_ACCEPTED = 0x00010000;
 /** Maximum length of a credential type string (before hex encoding). */
 export const MAX_CREDENTIAL_TYPE_LENGTH = 128;
 
+/** Minimum number of accepted credentials per permissioned domain. */
+export const MIN_DOMAIN_CREDENTIALS = 1;
+
+/** Maximum number of accepted credentials per permissioned domain. */
+export const MAX_DOMAIN_CREDENTIALS = 10;
+
 // ---------------------------------------------------------------------------
 // Epoch conversion helpers
 // ---------------------------------------------------------------------------

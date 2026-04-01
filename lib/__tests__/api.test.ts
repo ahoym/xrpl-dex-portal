@@ -9,6 +9,7 @@ import {
   getTransactionResult,
   isAccountNotFound,
   walletFromSeed,
+  extractCreatedLedgerIndex,
 } from "@/lib/api";
 import type { DexAmount } from "@/lib/xrpl/types";
 
@@ -442,5 +443,90 @@ describe("walletFromSeed", () => {
     if ("error" in result) {
       expect(result.error.status).toBe(400);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// extractCreatedLedgerIndex
+// ---------------------------------------------------------------------------
+
+describe("extractCreatedLedgerIndex", () => {
+  it("returns LedgerIndex when CreatedNode matches entryType", () => {
+    const meta = {
+      AffectedNodes: [
+        {
+          CreatedNode: {
+            LedgerEntryType: "PermissionedDomain",
+            LedgerIndex: "A".repeat(64),
+          },
+        },
+      ],
+    };
+    expect(extractCreatedLedgerIndex(meta, "PermissionedDomain")).toBe("A".repeat(64));
+  });
+
+  it("returns undefined when no CreatedNode matches", () => {
+    const meta = {
+      AffectedNodes: [
+        {
+          CreatedNode: {
+            LedgerEntryType: "Offer",
+            LedgerIndex: "B".repeat(64),
+          },
+        },
+      ],
+    };
+    expect(extractCreatedLedgerIndex(meta, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("returns undefined for null meta", () => {
+    expect(extractCreatedLedgerIndex(null, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("returns undefined for undefined meta", () => {
+    expect(extractCreatedLedgerIndex(undefined, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("returns undefined when meta has no AffectedNodes", () => {
+    expect(extractCreatedLedgerIndex({}, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("returns undefined for empty AffectedNodes array", () => {
+    const meta = { AffectedNodes: [] };
+    expect(extractCreatedLedgerIndex(meta, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("ignores ModifiedNode entries", () => {
+    const meta = {
+      AffectedNodes: [
+        {
+          ModifiedNode: {
+            LedgerEntryType: "PermissionedDomain",
+            LedgerIndex: "C".repeat(64),
+          },
+        },
+      ],
+    };
+    expect(extractCreatedLedgerIndex(meta, "PermissionedDomain")).toBeUndefined();
+  });
+
+  it("returns first match when multiple CreatedNodes exist", () => {
+    const meta = {
+      AffectedNodes: [
+        {
+          CreatedNode: {
+            LedgerEntryType: "PermissionedDomain",
+            LedgerIndex: "FIRST" + "0".repeat(59),
+          },
+        },
+        {
+          CreatedNode: {
+            LedgerEntryType: "PermissionedDomain",
+            LedgerIndex: "SECOND" + "0".repeat(58),
+          },
+        },
+      ],
+    };
+    expect(extractCreatedLedgerIndex(meta, "PermissionedDomain")).toBe("FIRST" + "0".repeat(59));
   });
 });

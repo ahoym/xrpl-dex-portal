@@ -20,6 +20,8 @@ import type {
   TrustlineParams,
   AcceptCredentialParams,
   DeleteCredentialParams,
+  SetPermissionedDomainParams,
+  DeletePermissionedDomainParams,
 } from "../wallet-adapter/types";
 import { createSeedAdapter, loadExtensionAdapter } from "../wallet-adapter";
 import { useAppState } from "./use-app-state";
@@ -51,6 +53,8 @@ interface WalletAdapterContextValue {
   setTrustline(params: TrustlineParams): Promise<TxResult>;
   acceptCredential(params: AcceptCredentialParams): Promise<TxResult>;
   deleteCredential(params: DeleteCredentialParams): Promise<TxResult>;
+  setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult>;
+  deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult>;
 }
 
 const WalletAdapterContext = createContext<WalletAdapterContextValue | null>(null);
@@ -150,6 +154,14 @@ export function WalletAdapterProvider({ children }: { children: ReactNode }) {
     (params: DeleteCredentialParams) => requireAdapter().deleteCredential(params),
     [requireAdapter],
   );
+  const setPermissionedDomain = useCallback(
+    (params: SetPermissionedDomainParams) => requireAdapter().setPermissionedDomain(params),
+    [requireAdapter],
+  );
+  const deletePermissionedDomain = useCallback(
+    (params: DeletePermissionedDomainParams) => requireAdapter().deletePermissionedDomain(params),
+    [requireAdapter],
+  );
 
   const value = useMemo<WalletAdapterContextValue>(
     () => ({
@@ -165,6 +177,8 @@ export function WalletAdapterProvider({ children }: { children: ReactNode }) {
       setTrustline,
       acceptCredential,
       deleteCredential,
+      setPermissionedDomain,
+      deletePermissionedDomain,
     }),
     [
       adapter,
@@ -179,6 +193,8 @@ export function WalletAdapterProvider({ children }: { children: ReactNode }) {
       setTrustline,
       acceptCredential,
       deleteCredential,
+      setPermissionedDomain,
+      deletePermissionedDomain,
     ],
   );
 

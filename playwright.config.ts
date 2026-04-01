@@ -37,5 +37,11 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { storageState: ".auth/wallet.json" },
     },
+    {
+      name: "compliance-page",
+      testMatch: "compliance.spec.ts",
+      dependencies: ["setup"],
+      use: { storageState: ".auth/wallet.json" },
+    },
   ],
 });

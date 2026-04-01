@@ -68,6 +68,17 @@ export interface AcceptedCredentialInfo {
 }
 
 // ---------------------------------------------------------------------------
+// Permissioned Domain types
+// ---------------------------------------------------------------------------
+
+export interface DomainInfo {
+  domainID: string;
+  owner: string;
+  acceptedCredentials: { issuer: string; credentialType: string }[];
+  sequence: number;
+}
+
+// ---------------------------------------------------------------------------
 // AMM Pool types
 // ---------------------------------------------------------------------------
 

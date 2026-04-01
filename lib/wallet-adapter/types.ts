@@ -50,6 +50,17 @@ export interface DeleteCredentialParams {
   network: string;
 }
 
+export interface SetPermissionedDomainParams {
+  acceptedCredentials: { issuer: string; credentialType: string }[];
+  domainID?: string;
+  network: string;
+}
+
+export interface DeletePermissionedDomainParams {
+  domainID: string;
+  network: string;
+}
+
 export interface WalletAdapter {
   readonly type: WalletType;
   readonly displayName: string;
@@ -69,4 +80,6 @@ export interface WalletAdapter {
   setTrustline(params: TrustlineParams): Promise<TxResult>;
   acceptCredential(params: AcceptCredentialParams): Promise<TxResult>;
   deleteCredential(params: DeleteCredentialParams): Promise<TxResult>;
+  setPermissionedDomain(params: SetPermissionedDomainParams): Promise<TxResult>;
+  deletePermissionedDomain(params: DeletePermissionedDomainParams): Promise<TxResult>;
 }

@@ -246,6 +246,73 @@ describe("SeedWalletAdapter", () => {
     expect(result.success).toBe(true);
   });
 
+  it("setPermissionedDomain calls /api/domains/set with correct payload", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ result: { hash: "DOMAIN_SET_HASH" } }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const result = await adapter.setPermissionedDomain({
+      acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+      domainID: "A".repeat(64),
+      network: "testnet",
+    });
+
+    expect(mockFetch).toHaveBeenCalledOnce();
+    const [url, options] = mockFetch.mock.calls[0];
+    expect(url).toBe("/api/domains/set");
+    const body = JSON.parse(options.body);
+    expect(body.seed).toBe(mockSeed);
+    expect(body.acceptedCredentials).toEqual([{ issuer: "rISSUER", credentialType: "KYC" }]);
+    expect(body.domainID).toBe("A".repeat(64));
+    expect(body.network).toBe("testnet");
+    expect(result.hash).toBe("DOMAIN_SET_HASH");
+    expect(result.success).toBe(true);
+  });
+
+  it("setPermissionedDomain omits domainID when not provided (create mode)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ result: { hash: "DOMAIN_CREATE_HASH" } }),
+      }),
+    );
+
+    await adapter.setPermissionedDomain({
+      acceptedCredentials: [{ issuer: "rISSUER", credentialType: "KYC" }],
+      network: "testnet",
+    });
+
+    const [, options] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    const body = JSON.parse(options.body);
+    expect(body).not.toHaveProperty("domainID");
+  });
+
+  it("deletePermissionedDomain calls /api/domains/delete with correct payload", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ result: { hash: "DOMAIN_DELETE_HASH" } }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const result = await adapter.deletePermissionedDomain({
+      domainID: "A".repeat(64),
+      network: "testnet",
+    });
+
+    expect(mockFetch).toHaveBeenCalledOnce();
+    const [url, options] = mockFetch.mock.calls[0];
+    expect(url).toBe("/api/domains/delete");
+    const body = JSON.parse(options.body);
+    expect(body.seed).toBe(mockSeed);
+    expect(body.domainID).toBe("A".repeat(64));
+    expect(body.network).toBe("testnet");
+    expect(result.hash).toBe("DOMAIN_DELETE_HASH");
+    expect(result.success).toBe(true);
+  });
+
   it("throws on API error response", async () => {
     vi.stubGlobal(
       "fetch",
