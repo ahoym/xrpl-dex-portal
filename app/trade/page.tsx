@@ -192,6 +192,8 @@ function TradePageInner() {
           expanded={expanded}
           onToggleExpanded={setExpanded}
           isActive={domainActive}
+          address={focusedWallet?.address}
+          network={state.network}
         />
       </div>
 
